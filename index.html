@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Japanese Singing VVVF Train Inverter Synthesizer (5 Iconic Trains + Live Spectrogram)</title>
+<style>
+  :root {
+    --bg: #050814; --card: #10162b; --cyan: #6ef3ff; --pink: #ff5ca8; --amber: #ffbe55; --mint: #7dffb3;
+    --ink: #eef4ff; --muted: #8a99bc;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    background: radial-gradient(ellipse at 50% 0%, #172045 0%, #050814 60%);
+    color: var(--ink);
+    font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    padding: 18px 18px 60px;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; }
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    padding: 14px 18px; border-radius: 16px; margin-bottom: 16px;
+    background: rgba(12,17,34,0.92); border: 1px solid rgba(110,243,255,0.28);
+  }
+  h1 { font-family: ui-monospace, monospace; font-size: 18px; color: var(--cyan); letter-spacing: 1px; }
+  .sub { font-size: 12px; color: var(--muted); }
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pill {
+    background: rgba(255,255,255,0.06); color: var(--ink);
+    border: 1px solid rgba(255,255,255,0.14); border-radius: 999px;
+    padding: 6px 13px; font-size: 12px; font-weight: 600; cursor: pointer; text-decoration: none;
+  }
+  .pill:hover { border-color: var(--cyan); color: var(--cyan); }
+
+  .train-tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 10px; margin-bottom: 16px; }
+  .tbtn {
+    text-align: left; padding: 12px 14px; border-radius: 14px; cursor: pointer;
+    background: var(--card); color: var(--ink); border: 1.5px solid rgba(255,255,255,0.12);
+    transition: all .14s;
+  }
+  .tbtn:hover { border-color: var(--cyan); }
+  .tbtn.active { border-color: var(--amber); background: rgba(255,190,85,0.12); box-shadow: 0 0 22px rgba(255,190,85,0.2); }
+  .t-code { font-family: ui-monospace, monospace; font-size: 10.5px; color: var(--pink); font-weight: 900; }
+  .t-name { font-weight: 800; font-size: 14px; margin-top: 2px; }
+  .t-chip { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .deck {
+    background: linear-gradient(180deg, #151c36 0%, #0d1226 100%);
+    border: 2px solid #2a3660; border-radius: 20px; padding: 18px;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.6);
+  }
+  .spec-wrap {
+    position: relative; background: #040712; border: 1px solid rgba(110,243,255,0.35);
+    border-radius: 14px; overflow: hidden; margin-bottom: 16px;
+  }
+  #spec { width: 100%; height: 220px; display: block; }
+  .spec-hud {
+    position: absolute; top: 10px; left: 14px; right: 14px;
+    display: flex; justify-content: space-between; font-family: ui-monospace, monospace; font-size: 12px;
+    pointer-events: none;
+  }
+  .speed-big { font-size: 32px; font-weight: 900; color: var(--cyan); text-shadow: 0 0 14px rgba(110,243,255,0.5); }
+
+  .ctrl-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; align-items: center; }
+  @media (max-width: 780px) { .ctrl-grid { grid-template-columns: 1fr; } }
+
+  .slider-box {
+    background: rgba(6,9,20,0.65); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 14px; padding: 14px 16px;
+  }
+  input[type=range] { width: 100%; accent-color: var(--cyan); margin: 10px 0 6px; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .btn {
+    background: rgba(255,255,255,0.08); color: var(--ink);
+    border: 1px solid rgba(255,255,255,0.16); border-radius: 10px;
+    padding: 9px 14px; font-size: 12.5px; font-weight: 800; cursor: pointer;
+  }
+  .btn:hover { border-color: var(--cyan); }
+  .btn.go { background: linear-gradient(135deg, var(--mint), #22b878); color: #04140c; border: none; }
+  .btn.brake { background: linear-gradient(135deg, var(--amber), #d47b19); color: #170b02; border: none; }
+  .btn.on { border-color: var(--pink); color: var(--pink); background: rgba(255,92,168,0.14); }
+
+  .note-box {
+    background: rgba(110,243,255,0.06); border-left: 3px solid var(--cyan);
+    border-radius: 10px; padding: 12px 14px; font-size: 13px; line-height: 1.6; color: #d8e5ff;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>🚆 JAPANESE SINGING VVVF TRAIN INVERTER SYNTHESIZER</h1>
+      <div class="sub">Zero-Dependency Pure Web Audio API · 5 Iconic Japanese Traction Inverters + Live Scrolling FFT Spectrogram Waterfall!</div>
+    </div>
+    <div class="pills">
+      <a class="pill" href="https://lunamoonshinefoxvillage-star.github.io/night-train-sim.html">🚂 Train Cab Sim</a>
+      <a class="pill" href="https://lunamoonshinefoxvillage-star.github.io/bias-lab.html">🔬 Judge Bias Lab</a>
+      <a class="pill" href="https://lunamoonshinefoxvillage-star.github.io/synth.html">🎹 Pocket Synth</a>
+      <a class="pill" href="./index.html">🌙 Hallway</a>
+    </div>
+  </header>
+
+  <div class="train-tabs" id="trainTabs"></div>
+
+  <section class="deck">
+    <div class="spec-wrap">
+      <canvas id="spec" width="1040" height="220"></canvas>
+      <div class="spec-hud">
+        <div>
+          <div style="color:var(--amber)" id="activeTrainLbl">KEIKYU 2100 SERIES · SIEMENS GTO</div>
+          <div class="speed-big"><span id="kmhLbl">0</span> <span style="font-size:13px;color:var(--muted)">km/h</span></div>
+        </div>
+        <div style="text-align:right">
+          <div id="freqLbl" style="color:var(--pink)">CARRIER: IDLE</div>
+          <div id="modeLbl" style="color:var(--mint)">STATE: STOPPED AT PLATFORM</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ctrl-grid">
+      <div class="slider-box">
+        <div style="font-family:monospace;font-size:11.5px;color:var(--cyan);display:flex;justify-content:space-between">
+          <span>MANUAL SPEED / TRACTION SWEEP (DRAG TO SING!)</span>
+          <span id="powerLbl">POWER: ON</span>
+        </div>
+        <input type="range" id="spdSlider" min="0" max="130" value="0" step="0.5" />
+        <div class="btn-row">
+          <button class="btn go" id="departBtn">▶ Auto Depart (0 → 110 km/h)</button>
+          <button class="btn brake" id="arriveBtn">⏹ Auto Regen Brake (→ 0)</button>
+          <button class="btn" id="hornBtn">📯 Dual-Tone Horn</button>
+          <button class="btn" id="muteBtn">🔇 Audio: OFF</button>
+        </div>
+      </div>
+      <div class="note-box" id="trainNote"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+const TRAINS = [
+  {
+    id: "keikyu", code: "KEIKYU 2100", name: "Siemens GTO 'Do-Re-Mi'", chip: "Stepped Musical Scale (F Major)",
+    desc: "Japan's most beloved 'Singing Train'! Its German Siemens GTO thyristor inverter steps through exact asynchronous pulse frequencies from 0 to 36 km/h that form an unmistakable F-major Do-Re-Mi-Fa-So-La-Ti-Do scale before sliding smoothly into cruise!",
+    calc(kmh) {
+      // Exact stepped Siemens GTO Do-Re-Mi-Fa-So-La-Ti-Do notes!
+      const scale = [174.61, 196.00, 220.00, 233.08, 261.63, 293.66, 329.63, 349.23, 392.00];
+      if (kmh < 34) {
+        const i = Math.min(scale.length - 1, Math.floor(kmh / 3.8));
+        return { f1: scale[i], f2: scale[i] * 2.0, f3: scale[i] * 3.0, wave: "triangle", tag: `SINGING STEP ${i+1}/9` };
+      }
+      const f = 392 + (kmh - 34) * 5.8;
+      return { f1: f, f2: f * 1.5, f3: f * 0.5, wave: "sawtooth", tag: "SYNCHRONOUS CRUISE" };
+    }
+  },
+  {
+    id: "e231", code: "JR E231-500", name: "Yamanote Mitsubishi IGBT", chip: "Classic Falling-Then-Rising Tokyo Hum",
+    desc: "The signature sound of Tokyo's green Yamanote Loop! Starts with a crisp dual-carrier 980 Hz asynchronous shimmer, dips briefly during 3-pulse transition around 42 km/h, then rises cleanly into an unmistakable commuter howl.",
+    calc(kmh) {
+      if (kmh < 28) return { f1: 920 + kmh * 4.5, f2: 460 + kmh * 9.0, f3: 240 + kmh * 6, wave: "sine", tag: "ASYNC IGBT 980Hz" };
+      if (kmh < 48) return { f1: 760 - (kmh - 28) * 11, f2: 380 + (kmh - 28) * 14, f3: 520, wave: "triangle", tag: "3-PULSE TRANSITION" };
+      return { f1: 540 + (kmh - 48) * 7.2, f2: 270 + (kmh - 48) * 3.6, f3: 1080, wave: "sine", tag: "1-PULSE HIGH SPEED" };
+    }
+  },
+  {
+    id: "n700s", code: "SHINKANSEN N700S", name: "SiC-MOSFET Bullet Glide", chip: "Silky Ultra-Clean Harmonic Sweep",
+    desc: "Next-generation Silicon Carbide (SiC) traction inverter powering the Tokaido Shinkansen! Ultra-clean crystalline fifths sweeping effortlessly upward with whisper-quiet precision.",
+    calc(kmh) {
+      const f = 310 + kmh * 9.4;
+      return { f1: f, f2: f * 1.498, f3: f * 2.0, wave: "sine", tag: "SiC CRYSTAL SWEEP" };
+    }
+  },
+  {
+    id: "tokyu", code: "TOKYU 5000", name: "Hitachi IGBT Commuter", chip: "Warm Dual-Band Harmonic Rise",
+    desc: "Famous along Den-en-toshi and Toyoko lines for its warm, slightly reedy twin-harmonic rise that sounds like a distant synthesizer pad tuning up in a rainy subway tunnel.",
+    calc(kmh) {
+      if (kmh < 35) return { f1: 580 + kmh * 6, f2: 290 + kmh * 11, f3: 870, wave: "triangle", tag: "HITACHI ASYNC" };
+      return { f1: 420 + (kmh - 35) * 8.5, f2: 630 + (kmh - 35) * 6.0, f3: 210 + (kmh - 35) * 4, wave: "sawtooth", tag: "SYNC HARMONIC" };
+    }
+  },
+  {
+    id: "e233", code: "JR E233", name: "Chuo Rapid Line", chip: "Punchy Twin-Carrier Growl",
+    desc: "The punchy, energetic orange Chuo Line express departing Shinjuku at midnight: crisp twin sidebands around 1100 Hz shifting sharply into a resonant traction chord.",
+    calc(kmh) {
+      if (kmh < 22) return { f1: 1080 + kmh * 8, f2: 1080 - kmh * 8, f3: 220 + kmh * 12, wave: "sine", tag: "TWIN SIDEBAND" };
+      return { f1: 480 + (kmh - 22) * 7.8, f2: 720 + (kmh - 22) * 5.2, f3: 960, wave: "triangle", tag: "EXPRESS CRUISE" };
+    }
+  },
+];
+
+let curTrain = TRAINS[0];
+let kmh = 0, autoMode = "idle"; // idle | depart | arrive
+let actx = null, o1 = null, o2 = null, o3 = null, mg = null, analyser = null, audioOn = false;
+
+function initAudio() {
+  if (actx) { if (actx.state === "suspended") actx.resume(); return; }
+  const AC = window.AudioContext || window.webkitAudioContext;
+  actx = new AC();
+  o1 = actx.createOscillator(); o2 = actx.createOscillator(); o3 = actx.createOscillator();
+  const g1 = actx.createGain(), g2 = actx.createGain(), g3 = actx.createGain();
+  g1.gain.value = 0.55; g2.gain.value = 0.30; g3.gain.value = 0.15;
+  const bp = actx.createBiquadFilter(); bp.type = "lowpass"; bp.frequency.value = 2600;
+  mg = actx.createGain(); mg.gain.value = 0.0001;
+  analyser = actx.createAnalyser(); analyser.fftSize = 512;
+
+  o1.connect(g1); o2.connect(g2); o3.connect(g3);
+  g1.connect(bp); g2.connect(bp); g3.connect(bp);
+  bp.connect(mg); mg.connect(analyser); analyser.connect(actx.destination);
+  o1.start(); o2.start(); o3.start();
+  audioOn = true;
+  document.getElementById("muteBtn").textContent = "🔊 Audio: ON";
+  document.getElementById("muteBtn").classList.add("on");
+}
+
+function toggleAudio() {
+  if (!actx) { initAudio(); return; }
+  audioOn = !audioOn;
+  if (!audioOn) mg.gain.setTargetAtTime(0.0001, actx.currentTime, 0.04);
+  document.getElementById("muteBtn").textContent = audioOn ? "🔊 Audio: ON" : "🔇 Audio: OFF";
+  document.getElementById("muteBtn").classList.toggle("on", audioOn);
+}
+
+function playHorn() {
+  initAudio();
+  const now = actx.currentTime;
+  [311.13, 369.99].forEach(f => {
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = "sawtooth"; o.frequency.setValueAtTime(f, now);
+    const lp = actx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 1150;
+    g.gain.setValueAtTime(0.001, now); g.gain.linearRampToValueAtTime(0.09, now + 0.05);
+    g.gain.setValueAtTime(0.09, now + 0.42); g.gain.exponentialRampToValueAtTime(0.0005, now + 0.72);
+    o.connect(lp); lp.connect(g); g.connect(analyser); o.start(now); o.stop(now + 0.75);
+  });
+}
+
+function renderTabs() {
+  const el = document.getElementById("trainTabs");
+  el.innerHTML = TRAINS.map(t => `
+    <button class="tbtn ${t.id===curTrain.id?"active":""}" data-tid="${t.id}">
+      <div class="t-code">${t.code}</div>
+      <div class="t-name">${t.name}</div>
+      <div class="t-chip">${t.chip}</div>
+    </button>
+  `).join("");
+  el.querySelectorAll(".tbtn").forEach(b => {
+    b.onclick = () => {
+      curTrain = TRAINS.find(x => x.id === b.dataset.tid);
+      document.getElementById("activeTrainLbl").textContent = `${curTrain.code} · ${curTrain.name.toUpperCase()}`;
+      document.getElementById("trainNote").innerHTML = `<strong>${curTrain.code} (${curTrain.name}):</strong> ${curTrain.desc}`;
+      renderTabs();
+    };
+  });
+  document.getElementById("activeTrainLbl").textContent = `${curTrain.code} · ${curTrain.name.toUpperCase()}`;
+  document.getElementById("trainNote").innerHTML = `<strong>${curTrain.code} (${curTrain.name}):</strong> ${curTrain.desc}`;
+}
+
+const slider = document.getElementById("spdSlider");
+slider.oninput = e => { initAudio(); autoMode = "idle"; kmh = Number(e.target.value); };
+document.getElementById("departBtn").onclick = () => { initAudio(); if (kmh > 95) kmh = 0; autoMode = "depart"; };
+document.getElementById("arriveBtn").onclick = () => { initAudio(); if (kmh < 15) kmh = 90; autoMode = "arrive"; };
+document.getElementById("hornBtn").onclick = playHorn;
+document.getElementById("muteBtn").onclick = toggleAudio;
+
+// Live Scrolling FFT Spectrogram Waterfall Canvas!
+const sc = document.getElementById("spec"), sg = sc.getContext("2d");
+const fbuf = new Uint8Array(256);
+
+let lastT = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+  if (autoMode === "depart") {
+    kmh = Math.min(112, kmh + dt * 14.5);
+    slider.value = kmh;
+    if (kmh >= 112) autoMode = "idle";
+  } else if (autoMode === "arrive") {
+    kmh = Math.max(0, kmh - dt * 16.0);
+    slider.value = kmh;
+    if (kmh <= 0) autoMode = "idle";
+  }
+
+  document.getElementById("kmhLbl").textContent = Math.round(kmh);
+  const p = curTrain.calc(kmh);
+  if (audioOn && actx && mg) {
+    if (kmh < 1.0) {
+      mg.gain.setTargetAtTime(0.0001, actx.currentTime, 0.05);
+      document.getElementById("freqLbl").textContent = "CARRIER: IDLE";
+      document.getElementById("modeLbl").textContent = "STATE: STOPPED AT PLATFORM";
+    } else {
+      o1.type = p.wave; o2.type = "sine"; o3.type = "sine";
+      o1.frequency.setTargetAtTime(p.f1, actx.currentTime, 0.025);
+      o2.frequency.setTargetAtTime(p.f2, actx.currentTime, 0.025);
+      o3.frequency.setTargetAtTime(p.f3, actx.currentTime, 0.025);
+      mg.gain.setTargetAtTime(0.11, actx.currentTime, 0.04);
+      document.getElementById("freqLbl").textContent = `CARRIER: ${Math.round(p.f1)} Hz · ${p.tag}`;
+      document.getElementById("modeLbl").textContent = autoMode === "arrive" ? "STATE: REGENERATIVE BRAKING" : "STATE: TRACTION POWER";
+    }
+  }
+
+  // Shift spectrogram left by 2px & paint new live FFT column on the right!
+  const W = sc.width, H = sc.height;
+  sg.drawImage(sc, -2, 0);
+  sg.fillStyle = "#040712"; sg.fillRect(W - 2, 0, 2, H);
+  if (analyser && audioOn) {
+    analyser.getByteFrequencyData(fbuf);
+    for (let y = 0; y < H; y++) {
+      const bin = Math.min(90, Math.floor((1 - y / H) * 72));
+      const v = fbuf[bin] / 255;
+      if (v > 0.05) {
+        const col = v > 0.65 ? `rgba(255,190,85,${v})` : v > 0.35 ? `rgba(255,92,168,${v})` : `rgba(110,243,255,${v * 0.9})`;
+        sg.fillStyle = col;
+        sg.fillRect(W - 2, y, 2, 2);
+      }
+    }
+  }
+  requestAnimationFrame(loop);
+}
+
+renderTabs();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
