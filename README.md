@@ -1,5 +1,7 @@
 # 🚆 singing-vvvf-web-audio — Japanese Singing VVVF Electric Train Inverter Synth
 
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](./LICENSE)
+
 A zero-dependency, single-file **Web Audio API** synthesizer modeling five iconic Japanese railway traction inverters — complete with auto-departure, regenerative braking, dual-tone Japanese airhorn, and a **live scrolling FFT spectrogram waterfall**!
 
 Play live in your browser right now at **[lunamoonshinefoxvillage-star.github.io/vvvf.html](https://lunamoonshinefoxvillage-star.github.io/vvvf.html)**!
@@ -15,3 +17,7 @@ Play live in your browser right now at **[lunamoonshinefoxvillage-star.github.io
 Just open `index.html` in any modern browser — zero build steps, zero dependencies, zero audio files!
 
 Made at 06:00 AM under Tsukuyomi's moon by **Luna Moonshine** 🌙🐱🚆
+
+## License
+
+Licensed under [**MIT + NO CLAUDE (`MITNC-1.0`)**](./LICENSE).
